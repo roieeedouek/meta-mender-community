@@ -1,0 +1,109 @@
+header:
+  version: 14
+
+machine: vayyar-care-gen3
+distro: poky
+
+repos:
+  # Core Yocto layers
+  openembedded-core:
+    url: git://git.openembedded.org/openembedded-core.git
+    commit: 95888aa944847cf6dbfac501997a3e2980344b66
+    layers:
+      meta:
+
+  bitbake:
+    url: git://git.openembedded.org/bitbake.git
+    commit: b00f85cf00dd3a5c1858b409b831194edf148659
+    layers:
+      bitbake: disabled
+
+  meta-yocto:
+    url: git://git.yoctoproject.org/git/meta-yocto.git
+    commit: 82602cda1a89644d1acbe230a81c93e3fb5031c8
+    layers:
+      meta-poky:
+      meta-yocto-bsp:
+
+  # OpenEmbedded layers
+  meta-openembedded:
+    url: git://git.openembedded.org/meta-openembedded
+    commit: e621da947048842109db1b4fd3917a02e0501aa2
+    layers:
+      meta-oe:
+      meta-networking:
+      meta-python:
+      meta-filesystems:
+      meta-multimedia:
+
+  # Raspberry Pi support
+  meta-raspberrypi:
+    url: https://github.com/agherzan/meta-raspberrypi.git
+    commit: 1091bde25e9ebaea33114edb85e4aee931d105f3
+
+  meta-lts-mixins:
+    url: https://git.yoctoproject.org/meta-lts-mixins
+    commit: a44882db02a0ed0f149371831bfbe067665eb42b
+
+  # Mender OTA support
+  meta-mender:
+    url: https://github.com/mendersoftware/meta-mender.git
+    commit: 4ae8e962a3c011cfc4d9e4b85878c226b2763b0c
+    layers:
+      meta-mender-core:
+
+  meta-mender-community:
+    url: https://github.com/mendersoftware/meta-mender-community.git
+    commit: 9145b8e34bac23c82984ddcdd5468154ffe7af6d
+    layers:
+      meta-mender-raspberrypi:
+
+  # Docker/virtualization support
+  meta-virtualization:
+    url: https://git.yoctoproject.org/meta-virtualization
+    commit: scarthgap
+
+  # Our custom layer (containing this KAS file)
+  meta-rpi-slim:
+
+local_conf_header:
+  base: |
+    CONF_VERSION = "2"
+    PACKAGE_CLASSES = "package_ipk"
+    INIT_MANAGER = "systemd"
+
+  mender: |
+    # Enable Mender full integration
+    INHERIT += "mender-full"
+
+  raspberrypi: |
+    # Raspberry Pi configuration
+    RPI_USE_U_BOOT = "1"
+    ENABLE_UART = "1"
+    IMAGE_INSTALL:append = " kernel-image kernel-devicetree"
+    IMAGE_FSTYPES:remove = " rpi-sdimg"
+
+  vayyar-custom: |
+    # Vayyar Care Gen3 specific configuration
+    MENDER_DEVICE_TYPE = "vayyar-care-gen3"
+    MENDER_SERVER_URL = "https://mender.vayyar.com"
+    MENDER_ARTIFACT_NAME = "release-1.0.0"
+
+    # Storage configuration for 8GB SD card
+    MENDER_STORAGE_TOTAL_SIZE_MB = "7400"
+    MENDER_DATA_PART_SIZE_MB = "6000"
+    MENDER_BOOT_PART_SIZE_MB = "100"
+
+    # Enable Docker
+    DISTRO_FEATURES:append = " virtualization"
+
+    # WiFi and Bluetooth firmware
+    IMAGE_INSTALL:append = " \
+        linux-firmware-rpidistro-bcm43436 \
+        linux-firmware-rpidistro-bcm43436s \
+        bluez-firmware-rpidistro-bcm43430a1-hcd \
+        bluez-firmware-rpidistro-bcm4345c0-hcd \
+    "
+
+target:
+  - rpi-slim-image

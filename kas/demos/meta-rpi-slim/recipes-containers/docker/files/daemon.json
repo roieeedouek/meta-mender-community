@@ -1,0 +1,20 @@
+{
+    "data-root": "/data/docker",
+    "storage-driver": "overlay2",
+    "log-driver": "json-file",
+    "log-opts": {
+        "max-size": "10m",
+        "max-file": "3"
+    },
+    "live-restore": true,
+    "userland-proxy": false,
+    "iptables": true,
+    "ip-forward": true,
+    "ip-masq": true,
+    "default-address-pools": [
+        {
+            "base": "172.17.0.0/16",
+            "size": 24
+        }
+    ]
+}
